@@ -19,7 +19,7 @@ namespace Codist
 		#region Node info
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static bool IsKind(this SyntaxNode node, SyntaxKindEx kind) {
-			return node.RawKind == (int)kind;
+			return node?.RawKind == (int)kind;
 		}
 		[MethodImpl(MethodImplOptions.AggressiveInlining)]
 		public static bool IsAnyKind(this SyntaxNode node, SyntaxKindEx kind1, SyntaxKindEx kind2) {
@@ -613,11 +613,12 @@ namespace Codist
 				// special case for "new()" expression
 				return node.ChildNodes().First();
 			}
-			node = node.Parent;
+			node = node.IsKind(SyntaxKind.Argument) ? node.ChildNodes().First() : node.Parent;
 			if (node == null) {
 				return null;
 			}
 			switch (node.Kind()) {
+				case (SyntaxKind)SyntaxKindEx.ImplicitObjectCreationExpression:
 				case SyntaxKind.ObjectCreationExpression:
 					return node;
 				case SyntaxKind.QualifiedName:
