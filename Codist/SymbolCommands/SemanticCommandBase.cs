@@ -209,7 +209,7 @@ abstract class HierarchicalListCommand<TSymbol> : AnalysisListCommandBase<(Symbo
 	protected void SetupList((SymbolRelations<TSymbol, TSymbol> hierarchicalData, IReadOnlyList<TSymbol> topList) data, SymbolMenu resultList) {
 		var hierarchies = data.hierarchicalData;
 		if (hierarchies != null) {
-			foreach (var item in data.topList) {
+			foreach (var item in hierarchies.KeySymbols) {
 				resultList.Add(item, false);
 				AddChildren(hierarchies, resultList, 0, item);
 			}
