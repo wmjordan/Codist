@@ -26,8 +26,6 @@ partial class SmartBar
 	static readonly CommandItem[] __WebCommands = GetWebCommands();
 	static readonly CommandItem[] __SurroundingCommands = GetSurroundingCommands();
 	static readonly CommandItem[] __DebugCommands = GetDebugCommands();
-	static readonly Regex __CapitalizeExpression = new Regex(@"(^|\b|[^\w\s])?_?([a-zA-Z])([a-zA-Z]*)(?=_|\b|$)", RegexOptions.Compiled);
-	static readonly Regex __SnakeCaseExpression = new Regex(@"([a-z0-9])([A-Z])|([A-Z])([A-Z][a-z])", RegexOptions.Compiled);
 
 	static void ExecuteAndFind(CommandContext ctx, string command, string text, bool excludeLineBreakOnLineCommand) {
 		if (ctx.RightClick) {
@@ -468,8 +466,8 @@ partial class SmartBar
 	}
 
 	static CommandItem[] GetCaseCommands() {
-		return new CommandItem[] {
-			new CommandItem(IconIds.ChangeCase, R.CMD_CasePascal, ctx => {
+		return [
+			new(IconIds.ChangeCase, R.CMD_CasePascal, ctx => {
 				ctx.KeepToolBarOnClick = true;
 				if (ctx.ModifierKeys.MatchFlags(ModifierKeys.Control)) {
 					ctx.View.GetEditorOperations().Capitalize();
@@ -478,7 +476,7 @@ partial class SmartBar
 					Replace(ctx, NameConverter.ToPascalCase, true);
 				}
 			}) { ToolTip = R.CMDT_CasePascal, QuickAccessCondition = CommandItem.HasEditableSelection },
-			new CommandItem(IconIds.ChangeCase, R.CMD_CaseUpper, ctx => {
+			new(IconIds.ChangeCase, R.CMD_CaseUpper, ctx => {
 				ctx.KeepToolBarOnClick = true;
 				if (ctx.ModifierKeys.MatchFlags(ModifierKeys.Control)) {
 					ctx.View.GetEditorOperations().MakeUppercase();
@@ -487,7 +485,7 @@ partial class SmartBar
 					Replace(ctx, NameConverter.ToUpperSnakeCase, true);
 				}
 			}) { ToolTip = R.CMDT_CaseUpper, QuickAccessCondition = CommandItem.HasEditableSelection },
-			new CommandItem(IconIds.ChangeCase, R.CMD_CaseCamel, ctx => {
+			new(IconIds.ChangeCase, R.CMD_CaseCamel, ctx => {
 				ctx.KeepToolBarOnClick = true;
 				if (ctx.ModifierKeys.MatchFlags(ModifierKeys.Control)) {
 					ctx.View.GetEditorOperations().MakeLowercase();
@@ -496,35 +494,39 @@ partial class SmartBar
 					Replace(ctx, NameConverter.ToCamelCase, true);
 				}
 			}) { ToolTip = R.CMDT_CaseCamel, QuickAccessCondition = CommandItem.HasEditableSelection },
-			new CommandItem(IconIds.ChangeCase, R.CMD_CaseSnake, ctx => {
+			new(IconIds.ChangeCase, R.CMD_CaseSnake, ctx => {
 				ctx.KeepToolBarOnClick = true;
 				Replace(ctx, NameConverter.ToSnakeCase, true);
 			}) { ToolTip = R.CMDT_CaseSnake, QuickAccessCondition = CommandItem.HasEditableSelection },
-		};
+			new(IconIds.ChangeCase, R.CMD_CaseKebab, ctx => {
+				ctx.KeepToolBarOnClick = true;
+				Replace(ctx, NameConverter.ToKebabCase, true);
+			}) { ToolTip = R.CMDT_CaseKebab, QuickAccessCondition = CommandItem.HasEditableSelection },
+		];
 	}
 	static CommandItem[] GetWebCommands() {
-		return new CommandItem[] {
-			new CommandItem(IconIds.UrlEncode, R.CMD_UrlEncode, ctx => {
+		return [
+			new(IconIds.UrlEncode, R.CMD_UrlEncode, ctx => {
 				ctx.KeepToolBarOnClick = true;
 				Replace(ctx, System.Net.WebUtility.UrlEncode, true);
 			}) { QuickAccessCondition = CommandItem.HasEditableSelection },
-			new CommandItem(IconIds.UrlEncode, R.CMD_UrlDecode, ctx => {
+			new(IconIds.UrlEncode, R.CMD_UrlDecode, ctx => {
 				ctx.KeepToolBarOnClick = true;
 				Replace(ctx, System.Net.WebUtility.UrlDecode, true);
 			}) { QuickAccessCondition = CommandItem.HasEditableSelection },
-			new CommandItem(IconIds.HtmlEncode, R.CMD_HtmlEncode, ctx => {
+			new(IconIds.HtmlEncode, R.CMD_HtmlEncode, ctx => {
 				ctx.KeepToolBarOnClick = true;
 				Replace(ctx, System.Net.WebUtility.HtmlEncode, true);
 			}) { QuickAccessCondition = CommandItem.HasEditableSelection },
-			new CommandItem(IconIds.HtmlEncode, R.CMD_HtmlDecode, ctx => {
+			new(IconIds.HtmlEncode, R.CMD_HtmlDecode, ctx => {
 				ctx.KeepToolBarOnClick = true;
 				Replace(ctx, System.Net.WebUtility.HtmlDecode, true);
 			}) { QuickAccessCondition = CommandItem.HasEditableSelection },
-			new CommandItem(IconIds.EntityDecode, R.CMD_DecodeNumericEntity, ctx => {
+			new(IconIds.EntityDecode, R.CMD_DecodeNumericEntity, ctx => {
 				ctx.KeepToolBarOnClick = true;
 				Replace(ctx, DecodeEntity, true);
 			}) { QuickAccessCondition = CommandItem.HasEditableSelection, ToolTip = R.CMDT_DecodeNumericEntity },
-		};
+		];
 	}
 
 	static IEnumerable<Span> DecodeEntity(CommandContext ctx, ITextEdit edit, SnapshotSpan span) {
@@ -618,20 +620,20 @@ partial class SmartBar
 	}
 
 	static CommandItem[] GetDebugCommands() {
-		return new CommandItem[] {
-			new CommandItem(IconIds.Watch, R.CMD_AddWatch, c => TextEditorHelper.ExecuteEditorCommand("Debug.AddWatch")),
-			new CommandItem(IconIds.Watch, R.CMD_AddParallelWatch, c => TextEditorHelper.ExecuteEditorCommand("Debug.AddParallelWatch")),
-			new CommandItem(IconIds.DeleteBreakpoint, R.CMD_DeleteAllBreakpoints, c => TextEditorHelper.ExecuteEditorCommand("Debug.DeleteAllBreakpoints")),
-		};
+		return [
+			new(IconIds.Watch, R.CMD_AddWatch, c => TextEditorHelper.ExecuteEditorCommand("Debug.AddWatch")),
+			new(IconIds.Watch, R.CMD_AddParallelWatch, c => TextEditorHelper.ExecuteEditorCommand("Debug.AddParallelWatch")),
+			new(IconIds.DeleteBreakpoint, R.CMD_DeleteAllBreakpoints, c => TextEditorHelper.ExecuteEditorCommand("Debug.DeleteAllBreakpoints")),
+		];
 	}
 	static CommandItem[] GetFindAndReplaceCommands() {
-		return new CommandItem[] {
-			new CommandItem(IconIds.Find, R.CMD_Find, _ => TextEditorHelper.ExecuteEditorCommand("Edit.Find")) { QuickAccessCondition = CommandItem.HasSelection },
-			new CommandItem(IconIds.Replace, R.CMD_Replace, _ => TextEditorHelper.ExecuteEditorCommand("Edit.Replace")){ QuickAccessCondition = CommandItem.HasSelection },
-			new CommandItem(IconIds.FindInFile, R.CMD_FindInFiles, _ => TextEditorHelper.ExecuteEditorCommand("Edit.FindinFiles")){ QuickAccessCondition = CommandItem.HasSelection },
-			new CommandItem(IconIds.ReplaceInFolder, R.CMD_ReplaceInFiles, _ => TextEditorHelper.ExecuteEditorCommand("Edit.ReplaceinFiles")){ QuickAccessCondition = CommandItem.HasSelection },
-			new CommandItem(IconIds.SelectCode, R.CMD_ExtractLinesContainingSelection, ctx => ExtractLinesContainingSelection(ctx)) { ToolTip = R.CMDT_ExtractLinesContainingSelection, QuickAccessCondition = CommandItem.HasSelection }
-		};
+		return [
+			new(IconIds.Find, R.CMD_Find, _ => TextEditorHelper.ExecuteEditorCommand("Edit.Find")) { QuickAccessCondition = CommandItem.HasSelection },
+			new(IconIds.Replace, R.CMD_Replace, _ => TextEditorHelper.ExecuteEditorCommand("Edit.Replace")){ QuickAccessCondition = CommandItem.HasSelection },
+			new(IconIds.FindInFile, R.CMD_FindInFiles, _ => TextEditorHelper.ExecuteEditorCommand("Edit.FindinFiles")){ QuickAccessCondition = CommandItem.HasSelection },
+			new(IconIds.ReplaceInFolder, R.CMD_ReplaceInFiles, _ => TextEditorHelper.ExecuteEditorCommand("Edit.ReplaceinFiles")){ QuickAccessCondition = CommandItem.HasSelection },
+			new(IconIds.SelectCode, R.CMD_ExtractLinesContainingSelection, ctx => ExtractLinesContainingSelection(ctx)) { ToolTip = R.CMDT_ExtractLinesContainingSelection, QuickAccessCondition = CommandItem.HasSelection }
+		];
 	}
 
 	static void ExtractLinesContainingSelection(CommandContext ctx) {
@@ -664,14 +666,14 @@ partial class SmartBar
 	}
 
 	static CommandItem[] GetSurroundingCommands() {
-		return new CommandItem[] {
-			new CommandItem(IconIds.SurroundWith, R.CMD_SurroundWith, ctx => TextEditorHelper.ExecuteEditorCommand("Edit.SurroundWith")){ QuickAccessCondition = CommandItem.HasEditableSelection },
-			new CommandItem(IconIds.ToggleParentheses, R.CMD_ToggleParentheses, ctx => {
+		return [
+			new(IconIds.SurroundWith, R.CMD_SurroundWith, ctx => TextEditorHelper.ExecuteEditorCommand("Edit.SurroundWith")){ QuickAccessCondition = CommandItem.HasEditableSelection },
+			new(IconIds.ToggleParentheses, R.CMD_ToggleParentheses, ctx => {
 				if (ctx.View.TryGetFirstSelectionSpan(out var span)) {
 					WrapWith(ctx, "(", ")", !UIHelper.IsCtrlDown);
 				}
 			}) { QuickAccessCondition = CommandItem.HasEditableSelection },
-		};
+		];
 	}
 	static void SearchSelection(string url, CommandContext ctx) {
 		ExternalCommand.OpenWithWebBrowser(url, ctx.View.GetFirstSelectionText());
@@ -723,28 +725,26 @@ partial class SmartBar
 		}
 
 		public static string ToSnakeCase(string t) {
-			if (String.IsNullOrEmpty(t)) return t;
+			return ToStringyCase(t, '_', s => s.ToLowerInvariant());
+		}
 
-			using var sbr = ReusableStringBuilder.AcquireDefault(t.Length);
-			var sb = sbr.Resource;
-			bool first = true;
-			foreach (Match m in __WordExpression.Matches(t)) {
-				if (!first) sb.Append('_');
-				sb.Append(m.Value.ToLowerInvariant());
-				first = false;
-			}
-			return sb.ToString();
+		public static string ToKebabCase(string t) {
+			return ToStringyCase(t, '-', s => s.ToLowerInvariant());
 		}
 
 		public static string ToUpperSnakeCase(string t) {
+			return ToStringyCase(t, '_', s => s.ToUpperInvariant());
+		}
+
+		static string ToStringyCase(string t, char separator, Func<string, string> caseConverter) {
 			if (String.IsNullOrEmpty(t)) return t;
 
 			using var sbr = ReusableStringBuilder.AcquireDefault(t.Length);
 			var sb = sbr.Resource;
 			bool first = true;
 			foreach (Match m in __WordExpression.Matches(t)) {
-				if (!first) sb.Append('_');
-				sb.Append(m.Value.ToUpperInvariant());
+				if (!first) sb.Append(separator);
+				sb.Append(caseConverter(m.Value));
 				first = false;
 			}
 			return sb.ToString();

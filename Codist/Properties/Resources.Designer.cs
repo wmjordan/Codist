@@ -169,6 +169,15 @@ namespace Codist.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to kebab-case.
+        /// </summary>
+        internal static string CMD_CaseKebab {
+            get {
+                return ResourceManager.GetString("CMD_CaseKebab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to PascalCase.
         /// </summary>
         internal static string CMD_CasePascal {
@@ -2574,6 +2583,15 @@ namespace Codist.Properties {
         internal static string CMDT_CaseCamel {
             get {
                 return ResourceManager.GetString("CMDT_CaseCamel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Make words in selection to kebab-case.
+        /// </summary>
+        internal static string CMDT_CaseKebab {
+            get {
+                return ResourceManager.GetString("CMDT_CaseKebab", resourceCulture);
             }
         }
         

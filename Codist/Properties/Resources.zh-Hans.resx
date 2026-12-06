@@ -3409,4 +3409,10 @@ Ctrl: 将所有字母转换为小写形式</value>
     <value>将选中内容的每个单词转换为下划线分隔的大写形式（UPPER_CASE）
 Ctrl: 将所有字母转换为大写</value>
   </data>
+  <data name="CMDT_CaseKebab" xml:space="preserve">
+    <value>将选中内容中的单词转换为“串烧-变量”形式</value>
+  </data>
+  <data name="CMD_CaseKebab" xml:space="preserve">
+    <value>转为串烧格式（kebab_case）</value>
+  </data>
 </root>

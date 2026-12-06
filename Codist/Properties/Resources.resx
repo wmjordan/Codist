@@ -3425,4 +3425,10 @@ Ctrl: Convert all characters to lowercase</value>
     <value>Make words in selection to underscore separated UPPER_CASE
 Ctrl: Convert all characters to UPPERCASE</value>
   </data>
+  <data name="CMDT_CaseKebab" xml:space="preserve">
+    <value>Make words in selection to kebab-case</value>
+  </data>
+  <data name="CMD_CaseKebab" xml:space="preserve">
+    <value>kebab-case</value>
+  </data>
 </root>
