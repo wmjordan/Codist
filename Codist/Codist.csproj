@@ -211,7 +211,7 @@
 		<Content Include="preview.png" CopyToOutputDirectory="Always">
 			<IncludeInVSIX>true</IncludeInVSIX>
 		</Content>
-		<Content Include="Resources\CodistPackage.ico" />
+		<None Include="Resources\CodistPackage.ico" />
 	</ItemGroup>
 
 </Project>
