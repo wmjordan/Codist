@@ -314,11 +314,10 @@ partial class SmartBar
 				AddCommand(ToolBar, IconIds.NewGuid, R.CMD_GUID, ctx => {
 					ctx.KeepToolBar(false);
 					var m = ctx.View.EditSelection((v, ed, s) => {
-						var t = Guid.NewGuid().ToString(s.Length == 36 || s.Length == 4 ? "D" : s.GetText()[0] == '(' ? "P" : "B").ToUpperInvariant();
-						if (ed.Replace(s, t)) {
-							return new Span(s.Start, t.Length);
-						}
-						return null;
+						var t = Guid.NewGuid().ToString(s.Length == 36 || s.Length == 4 ? "D" : s.GetText()[0] == '(' ? "P" : "B").AlterToUpper();
+						return ed.Replace(s, t)
+							? new Span(s.Start, t.Length)
+							: default;
 					});
 					if (m != null) {
 						ctx.View.SelectSpans(m);
@@ -685,13 +684,13 @@ partial class SmartBar
 
 		static void CapitalizeWord(StringBuilder sb, string word) {
 			if (!String.IsNullOrEmpty(word)) {
-				sb.Append(Char.ToUpperInvariant(word[0])).Append(word.Substring(1, word.Length - 1).ToLowerInvariant());
+				sb.Append(Char.ToUpperInvariant(word[0])).Append(word.Substring(1, word.Length - 1).AlterToLower());
 			}
 		}
 
 		static void LowerFirstWord(StringBuilder sb, string word) {
 			if (!String.IsNullOrEmpty(word)) {
-				sb.Append(word[0].IsBetween('a', 'z') ? word : word.ToLowerInvariant());
+				sb.Append(word[0].IsBetween('a', 'z') ? word : word.AlterToLower());
 			}
 		}
 
@@ -725,15 +724,15 @@ partial class SmartBar
 		}
 
 		public static string ToSnakeCase(string t) {
-			return ToStringyCase(t, '_', s => s.ToLowerInvariant());
+			return ToStringyCase(t, '_', Values.AlterToLower);
 		}
 
 		public static string ToKebabCase(string t) {
-			return ToStringyCase(t, '-', s => s.ToLowerInvariant());
+			return ToStringyCase(t, '-', Values.AlterToLower);
 		}
 
 		public static string ToUpperSnakeCase(string t) {
-			return ToStringyCase(t, '_', s => s.ToUpperInvariant());
+			return ToStringyCase(t, '_', Values.AlterToUpper);
 		}
 
 		static string ToStringyCase(string t, char separator, Func<string, string> caseConverter) {

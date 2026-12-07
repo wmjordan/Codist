@@ -2,6 +2,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows.Controls;
+using CLR;
 using Codist.Controls;
 using Microsoft.VisualStudio.Text.Editor;
 using R = Codist.Properties.Resources;
@@ -40,7 +41,7 @@ sealed class OutputSmartBar(IWpfTextView textView) : SmartBar(textView)
 	void AddFilePathCommands(string t) {
 		AddCommand(MyToolBar, IconIds.Open, $"{R.CMD_OpenOrExecuteFile}\n{t}", ctx => FileHelper.TryRun(t));
 		AddCommand(MyToolBar, IconIds.OpenFolder, $"{R.CMD_OpenFolder}\n{Path.GetDirectoryName(t)}", ctx => FileHelper.OpenInExplorer(t));
-		switch (Path.GetExtension(t).ToLowerInvariant()) {
+		switch (Path.GetExtension(t).AlterToLower()) {
 			case ".exe":
 			case ".bat":
 			case ".cmd":
