@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -358,17 +359,6 @@ partial class SmartBar
 		ActiveWrapTextTracker.Get(View).Active = recent;
 	}
 
-	IEnumerable<CommandItem> CreateWrapTextMenu(CommandContext context) {
-		foreach (var item in Config.Instance.WrapTexts) {
-			yield return new CommandItem(IconIds.WrapText, String.IsNullOrEmpty(item.Name) ? item.Pattern : item.Name, ctx => {
-				if (WrapWith(ctx, item, true) != Enumerable.Empty<SnapshotSpan>()) {
-					ctx.Bar.SetRecentWrapText(item);
-				}
-			});
-		}
-		yield return new CommandItem(IconIds.WrapText, R.CMD_Customize, ctx => Commands.OptionsWindowCommand.ShowOptionPage(R.OT_WrapText));
-	}
-
 	void AddClassificationInfoCommand() {
 		AddCommand(ToolBar, IconIds.ShowClassificationInfo, R.CMD_ShowSyntaxClassificationInfo, ctx => {
 			if (ctx.View.TryGetFirstSelectionSpan(out var span) == false) {
@@ -507,19 +497,19 @@ partial class SmartBar
 		return [
 			new(IconIds.UrlEncode, R.CMD_UrlEncode, ctx => {
 				ctx.KeepToolBarOnClick = true;
-				Replace(ctx, System.Net.WebUtility.UrlEncode, true);
+				Replace(ctx, WebUtility.UrlEncode, true);
 			}) { QuickAccessCondition = CommandItem.HasEditableSelection },
 			new(IconIds.UrlEncode, R.CMD_UrlDecode, ctx => {
 				ctx.KeepToolBarOnClick = true;
-				Replace(ctx, System.Net.WebUtility.UrlDecode, true);
+				Replace(ctx, WebUtility.UrlDecode, true);
 			}) { QuickAccessCondition = CommandItem.HasEditableSelection },
 			new(IconIds.HtmlEncode, R.CMD_HtmlEncode, ctx => {
 				ctx.KeepToolBarOnClick = true;
-				Replace(ctx, System.Net.WebUtility.HtmlEncode, true);
+				Replace(ctx, WebUtility.HtmlEncode, true);
 			}) { QuickAccessCondition = CommandItem.HasEditableSelection },
 			new(IconIds.HtmlEncode, R.CMD_HtmlDecode, ctx => {
 				ctx.KeepToolBarOnClick = true;
-				Replace(ctx, System.Net.WebUtility.HtmlDecode, true);
+				Replace(ctx, WebUtility.HtmlDecode, true);
 			}) { QuickAccessCondition = CommandItem.HasEditableSelection },
 			new(IconIds.EntityDecode, R.CMD_DecodeNumericEntity, ctx => {
 				ctx.KeepToolBarOnClick = true;
