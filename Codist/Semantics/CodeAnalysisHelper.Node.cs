@@ -604,9 +604,7 @@ namespace Codist
 			return true;
 		}
 
-		/// <summary>Returns the object creation syntax node from an named type identifier node.</summary>
-		/// <param name="node"></param>
-		/// <returns>Returns the constructor node if <paramref name="node"/>'s parent is <see cref="SyntaxKind.ObjectCreationExpression"/>, otherwise, <see langword="null"/> is returned.</returns>
+		/// <summary>Try to locate the related object creation syntax node from the given <paramref name="node"/>.</summary>
 		public static SyntaxNode GetObjectCreationNode(this SyntaxNode node) {
 			if (node.IsKind(SyntaxKindEx.ExpressionElement)
 				&& node.GetExpressionElementExpression().IsKind(SyntaxKindEx.ImplicitObjectCreationExpression)) {
@@ -877,82 +875,59 @@ namespace Codist
 		}
 
 		public static string GetExpressionSignature(this ExpressionSyntax expression) {
-			switch (expression.Kind()) {
-				case SyntaxKind.SimpleAssignmentExpression:
-				case SyntaxKind.AddAssignmentExpression:
-				case SyntaxKind.AndAssignmentExpression:
-				case SyntaxKind.DivideAssignmentExpression:
-				case SyntaxKind.ExclusiveOrAssignmentExpression:
-				case SyntaxKind.LeftShiftAssignmentExpression:
-				case SyntaxKind.ModuloAssignmentExpression:
-				case SyntaxKind.MultiplyAssignmentExpression:
-				case SyntaxKind.OrAssignmentExpression:
-				case SyntaxKind.RightShiftAssignmentExpression:
-				case SyntaxKind.SubtractAssignmentExpression:
-					return (expression as AssignmentExpressionSyntax).Left.GetExpressionSignature();
-				case SyntaxKind.GreaterThanExpression:
-				case SyntaxKind.GreaterThanOrEqualExpression:
-				case SyntaxKind.LessThanExpression:
-				case SyntaxKind.LessThanOrEqualExpression:
-				case SyntaxKind.EqualsExpression:
-				case SyntaxKind.NotEqualsExpression:
-				case SyntaxKind.CoalesceExpression:
-				case SyntaxKind.AsExpression:
-				case SyntaxKind.IsExpression:
-				case SyntaxKind.LogicalAndExpression:
-				case SyntaxKind.LogicalOrExpression:
-				case SyntaxKind.BitwiseAndExpression:
-				case SyntaxKind.BitwiseOrExpression:
-					return (expression as BinaryExpressionSyntax).Left.GetExpressionSignature();
-				case SyntaxKind.PreIncrementExpression:
-				case SyntaxKind.PreDecrementExpression:
-				case SyntaxKind.LogicalNotExpression:
-				case SyntaxKind.BitwiseNotExpression:
-					return (expression as PrefixUnaryExpressionSyntax).Operand.ToString();
-				case SyntaxKind.PostIncrementExpression:
-				case SyntaxKind.PostDecrementExpression:
-					return (expression as PostfixUnaryExpressionSyntax).Operand.ToString();
-				case SyntaxKind.ObjectCreationExpression:
-					return (expression as ObjectCreationExpressionSyntax).Type.GetExpressionSignature();
-				case SyntaxKind.TypeOfExpression:
-					return (expression as TypeOfExpressionSyntax).Type.GetExpressionSignature();
-				case SyntaxKind.IdentifierName:
-					return (expression as IdentifierNameSyntax).Identifier.Text;
-				case SyntaxKind.QualifiedName:
-					return (expression as QualifiedNameSyntax).Right.Identifier.Text;
-				case SyntaxKind.AliasQualifiedName:
-					return (expression as AliasQualifiedNameSyntax).Name.Identifier.Text;
-				case SyntaxKind.SimpleMemberAccessExpression:
-					return (expression as MemberAccessExpressionSyntax).Name.Identifier.Text;
-				case SyntaxKind.PointerMemberAccessExpression:
-					return ((MemberAccessExpressionSyntax)expression).Name.Identifier.Text;
-				case SyntaxKind.MemberBindingExpression:
-					return (expression as MemberBindingExpressionSyntax).Name.Identifier.Text;
-				case SyntaxKind.CastExpression:
-					return (expression as CastExpressionSyntax).Type.GetExpressionSignature();
-				case SyntaxKind.FalseLiteralExpression:
-					return "false";
-				case SyntaxKind.TrueLiteralExpression:
-					return "true";
-				case SyntaxKind.NullLiteralExpression:
-					return "null";
-				case SyntaxKind.ThisExpression:
-					return "this";
-				case SyntaxKind.BaseExpression:
-					return "base";
-				case SyntaxKind.InvocationExpression:
-					return (expression as InvocationExpressionSyntax).Expression.GetExpressionSignature();
-				case SyntaxKind.ConditionalAccessExpression:
-					return (expression as ConditionalAccessExpressionSyntax).WhenNotNull.GetExpressionSignature();
-				case SyntaxKind.CharacterLiteralExpression:
-				case SyntaxKind.NumericLiteralExpression:
-				case SyntaxKind.StringLiteralExpression:
-					return (expression as LiteralExpressionSyntax).Token.ValueText;
-				case SyntaxKind.ConditionalExpression:
-					return (expression as ConditionalExpressionSyntax).Condition.GetExpressionSignature() + "?:";
-				default:
-					return expression.GetFirstIdentifier()?.Identifier.Text;
-			}
+			return expression.Kind() switch {
+				SyntaxKind.SimpleAssignmentExpression
+					or SyntaxKind.AddAssignmentExpression
+					or SyntaxKind.AndAssignmentExpression
+					or SyntaxKind.DivideAssignmentExpression
+					or SyntaxKind.ExclusiveOrAssignmentExpression
+					or SyntaxKind.LeftShiftAssignmentExpression
+					or SyntaxKind.ModuloAssignmentExpression
+					or SyntaxKind.MultiplyAssignmentExpression
+					or SyntaxKind.OrAssignmentExpression
+					or SyntaxKind.RightShiftAssignmentExpression
+					or SyntaxKind.SubtractAssignmentExpression => (expression as AssignmentExpressionSyntax).Left.GetExpressionSignature(),
+				SyntaxKind.GreaterThanExpression
+					or SyntaxKind.GreaterThanOrEqualExpression
+					or SyntaxKind.LessThanExpression
+					or SyntaxKind.LessThanOrEqualExpression
+					or SyntaxKind.EqualsExpression
+					or SyntaxKind.NotEqualsExpression
+					or SyntaxKind.CoalesceExpression
+					or SyntaxKind.AsExpression
+					or SyntaxKind.IsExpression
+					or SyntaxKind.LogicalAndExpression
+					or SyntaxKind.LogicalOrExpression
+					or SyntaxKind.BitwiseAndExpression
+					or SyntaxKind.BitwiseOrExpression => (expression as BinaryExpressionSyntax).Left.GetExpressionSignature(),
+				SyntaxKind.PreIncrementExpression
+					or SyntaxKind.PreDecrementExpression
+					or SyntaxKind.LogicalNotExpression
+					or SyntaxKind.BitwiseNotExpression => (expression as PrefixUnaryExpressionSyntax).Operand.ToString(),
+				SyntaxKind.PostIncrementExpression
+					or SyntaxKind.PostDecrementExpression => (expression as PostfixUnaryExpressionSyntax).Operand.ToString(),
+				SyntaxKind.ObjectCreationExpression => (expression as ObjectCreationExpressionSyntax).Type.GetExpressionSignature(),
+				SyntaxKind.TypeOfExpression => (expression as TypeOfExpressionSyntax).Type.GetExpressionSignature(),
+				SyntaxKind.IdentifierName => (expression as IdentifierNameSyntax).Identifier.Text,
+				SyntaxKind.QualifiedName => (expression as QualifiedNameSyntax).Right.Identifier.Text,
+				SyntaxKind.AliasQualifiedName => (expression as AliasQualifiedNameSyntax).Name.Identifier.Text,
+				SyntaxKind.SimpleMemberAccessExpression => (expression as MemberAccessExpressionSyntax).Name.Identifier.Text,
+				SyntaxKind.PointerMemberAccessExpression => ((MemberAccessExpressionSyntax)expression).Name.Identifier.Text,
+				SyntaxKind.MemberBindingExpression => (expression as MemberBindingExpressionSyntax).Name.Identifier.Text,
+				SyntaxKind.CastExpression => (expression as CastExpressionSyntax).Type.GetExpressionSignature(),
+				SyntaxKind.FalseLiteralExpression => "false",
+				SyntaxKind.TrueLiteralExpression => "true",
+				SyntaxKind.NullLiteralExpression => "null",
+				SyntaxKind.ThisExpression => "this",
+				SyntaxKind.BaseExpression => "base",
+				SyntaxKind.InvocationExpression => (expression as InvocationExpressionSyntax).Expression.GetExpressionSignature(),
+				SyntaxKind.ConditionalAccessExpression => (expression as ConditionalAccessExpressionSyntax).WhenNotNull.GetExpressionSignature(),
+				SyntaxKind.CharacterLiteralExpression
+					or SyntaxKind.NumericLiteralExpression
+					or SyntaxKind.StringLiteralExpression => (expression as LiteralExpressionSyntax).Token.ValueText,
+				SyntaxKind.ConditionalExpression => (expression as ConditionalExpressionSyntax).Condition.GetExpressionSignature() + "?:",
+				_ => expression.GetFirstIdentifier()?.Identifier.Text,
+			};
 		}
 
 		public static ExpressionSyntax GetHardCodedValue(this ImmutableArray<SyntaxReference> refs) {
