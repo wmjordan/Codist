@@ -593,15 +593,18 @@ public sealed partial class CSharpBar
 
 			void ShowVariableValue(SymbolItem fieldItem) {
 				var vi = ((VariableDeclaratorSyntax)fieldItem.SyntaxNode).Initializer;
-				if (vi != null) {
-					var v = vi.Value?.ToString();
-					if (v != null) {
-						if (vi.Value.IsKind(SyntaxKindEx.ImplicitObjectCreationExpression)) {
-							v = $"new {(fieldItem.SyntaxNode.Parent as VariableDeclarationSyntax).Type}{vi.Value.GetImplicitObjectCreationArgumentList()}";
-						}
-						fieldItem.Hint = ShowInitializerIndicator() + (v.Length > 200 ? v.Substring(0, 200) : v);
-					}
+				if (vi == null) {
+					return;
 				}
+				var value = vi.Value;
+				var v = value?.NormalizeWhitespace().ToString();
+				if (v == null) {
+					return;
+				}
+				if (value.IsKind(SyntaxKindEx.ImplicitObjectCreationExpression)) {
+					v = $"new {(fieldItem.SyntaxNode.Parent as VariableDeclarationSyntax).Type}{value.GetImplicitObjectCreationArgumentList()}";
+				}
+				fieldItem.Hint = ShowInitializerIndicator() + (v.Length > 200 ? v.Substring(0, 200) : v);
 			}
 
 			void ShowEnumMemberValue(SymbolItem enumItem) {
@@ -617,32 +620,18 @@ public sealed partial class CSharpBar
 
 			void ShowPropertyValue(SymbolItem propertyItem) {
 				var p = (PropertyDeclarationSyntax)propertyItem.SyntaxNode;
-				if (p.Initializer != null) {
+				var initializer = p.Initializer;
+				if (initializer != null) {
+					var value = initializer.Value.NormalizeWhitespace();
 					propertyItem.Hint = ShowInitializerIndicator()
-						+ (p.Initializer.Value.IsKind(SyntaxKindEx.ImplicitObjectCreationExpression) ? $"new {p.Type}{p.Initializer.Value.GetImplicitObjectCreationArgumentList()}" : p.Initializer.Value.ToString());
+						+ (value.IsKind(SyntaxKindEx.ImplicitObjectCreationExpression) ? $"new {p.Type}{value.GetImplicitObjectCreationArgumentList()}" : value.ToString());
 				}
 				else if (p.ExpressionBody != null) {
-					propertyItem.Hint = p.ExpressionBody.ToString();
+					propertyItem.Hint = p.ExpressionBody.NormalizeWhitespace().ToString();
 				}
-				else //if (Config.Instance.NaviBarOptions.MatchFlags(NaviBarOptions.AutoPropertyAnnotation)) {
-				//	var a = p.AccessorList.Accessors;
-				//	if (a.Count == 2) {
-				//		if (a.Any(i => i.RawKind == (int)CodeAnalysisHelper.InitAccessorDeclaration)) {
-				//			propertyItem.Hint = "{init}";
-				//		}
-				//		else if (a[0].Body == null && a[0].ExpressionBody == null && a[1].Body == null && a[1].ExpressionBody == null) {
-				//			propertyItem.Hint = "{;;}";
-				//		}
-				//	}
-				//	else if (a.Count == 1) {
-				//		if (a[0].Body == null && a[0].ExpressionBody == null) {
-				//			propertyItem.Hint = "{;}";
-				//		}
-				//	}
-					if (Config.Instance.NaviBarOptions.MatchFlags(NaviBarOptions.MemberType)) {
-						propertyItem.Hint += p.Type.ToString();
-					}
-				// }
+				else if (Config.Instance.NaviBarOptions.MatchFlags(NaviBarOptions.MemberType)) {
+					propertyItem.Hint += p.Type.ToString();
+				}
 			}
 
 			string ShowInitializerIndicator() {
