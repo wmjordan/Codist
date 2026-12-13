@@ -36,8 +36,8 @@ internal abstract class AutoSurroundSelectionCommandBase : ICommandHandler<TypeC
 			{ '\u3016', "\u3017" }, // white lenticular bracket []
 			{ '\u300A', "\u300B" }, // double angle bracket <<>>
 			{ '\u3008', "\u3009" }, // single angle bracket <>
-			{ '\u300C', "\u300D" }, // corner bracket
-			{ '\u300E', "\u300F" }, // white corner bracket
+			{ '\u300C', "\u300D" }, // corner bracket ''
+			{ '\u300E', "\u300F" }, // white corner bracket ""
 		} : null;
 	static readonly Func<char, string> __GetTextPairForChinese = InitTextPairForChinese();
 	static Func<char, string> InitTextPairForChinese() {
@@ -48,8 +48,8 @@ internal abstract class AutoSurroundSelectionCommandBase : ICommandHandler<TypeC
 	}
 
 	static bool IsChineseEnvironment() {
-		return System.Globalization.CultureInfo.CurrentCulture.LCID.CeqAny(2052, 3076, 5124, 1028, 4100)
-			|| R.Culture?.LCID.CeqAny(2052, 3076, 5124, 1028, 4100) == true;
+		return R.Culture?.LCID.CeqAny(2052, 3076, 5124, 1028, 4100) == true
+			|| System.Globalization.CultureInfo.CurrentCulture.LCID.CeqAny(2052, 3076, 5124, 1028, 4100);
 	}
 
 	protected abstract string GetEndTextForTypedChar(char ch);
