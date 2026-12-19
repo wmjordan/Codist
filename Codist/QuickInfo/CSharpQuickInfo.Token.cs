@@ -28,7 +28,7 @@ partial class CSharpQuickInfo
 		{ SyntaxKind.EqualsGreaterThanToken, ProcessEqualsGreaterThanToken },
 		{ SyntaxKind.ExclamationEqualsToken, ProcessAsConvertedType },
 		{ SyntaxKind.EqualsEqualsToken, ProcessAsConvertedType },
-		{ SyntaxKind.EqualsToken, ProcessAsConvertedType },
+		{ SyntaxKind.EqualsToken, ProcessEqualsToken },
 		{ SyntaxKind.CheckedKeyword, ProcessAsConvertedType },
 		{ SyntaxKind.UncheckedKeyword, ProcessAsConvertedType },
 		{ SyntaxKind.SwitchKeyword, ProcessSwitchToken },
@@ -485,6 +485,13 @@ partial class CSharpQuickInfo
 	static void ProcessUnsafeKeyword(Context ctx) {
 		if (ctx.token.Parent.IsKind(SyntaxKind.UnsafeStatement)) {
 			ProcessStatementKeyword(ctx);
+		}
+	}
+
+	static void ProcessEqualsToken(Context ctx) {
+		if (ctx.token.Parent is AssignmentExpressionSyntax a) {
+			ctx.semanticModel.GetDeconstructionInfo(a).Method.SetNotDefault(ref ctx.symbol);
+			MarkConvertedTypeIfSymbolNotNull(ctx);
 		}
 	}
 
