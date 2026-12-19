@@ -573,11 +573,19 @@ sealed partial class CSharpQuickInfo : SingletonQuickInfoSource
 	static void ShowAttributesInfo(InfoContainer qiContent, ISymbol symbol) {
 		// todo: show inherited attributes
 		var p = ListAttributes(null, symbol.GetAttributes(), 0);
-		if (symbol.Kind == SymbolKind.Method) {
-			p = ListAttributes(p, ((IMethodSymbol)symbol).GetReturnTypeAttributes(), 1);
-		}
-		else if (symbol.Kind == SymbolKind.Property) {
-			p = ListAttributes(p, ((IPropertySymbol)symbol).GetPropertyBackingField()?.GetAttributes() ?? ImmutableArray<AttributeData>.Empty, 2);
+		switch (symbol.Kind) {
+			case SymbolKind.Method:
+				p = ListAttributes(p, ((IMethodSymbol)symbol).GetReturnTypeAttributes(), 1);
+				break;
+			case SymbolKind.Property:
+				p = ListAttributes(p, ((IPropertySymbol)symbol).GetPropertyBackingField()?.GetAttributes() ?? ImmutableArray<AttributeData>.Empty, 2);
+				break;
+			case SymbolKind.Parameter:
+				var ps = ((IParameterSymbol)symbol).GetAutoPropertyForRecordParameter();
+				if (ps != null) {
+					p = ListAttributes(p, ps.GetAttributes(), 4);
+				}
+				break;
 		}
 		if (p != null) {
 			qiContent.Add(new GeneralInfoBlock(p));

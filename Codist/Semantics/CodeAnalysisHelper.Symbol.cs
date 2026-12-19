@@ -147,6 +147,15 @@ static partial class CodeAnalysisHelper
 		var c = f.CapturedInside;
 		return c.Length != 0 ? c.RemoveRange(f.VariablesDeclared) : c;
 	}
+
+	public static IPropertySymbol GetAutoPropertyForRecordParameter(this IParameterSymbol parameter) {
+		return ((IMethodSymbol)parameter.ContainingSymbol).IsPrimaryConstructor()
+			&& parameter.ContainingType.IsRecord()
+			&& parameter.ContainingType.GetMembers(parameter.Name).FirstOrDefault() is IPropertySymbol p
+				&& parameter.HasSameSourceDefinition(p)
+			? p
+			: null;
+	}
 	#endregion
 
 	#region Assembly and namespace
@@ -1727,6 +1736,34 @@ static partial class CodeAnalysisHelper
 		return a is null
 			? b is null
 			: b != null && a.OriginalDefinition.Equals(b.OriginalDefinition);
+	}
+
+	public static bool HasSameSourceDefinition(this ISymbol a, ISymbol b) {
+		int la, lb;
+		var da = a.DeclaringSyntaxReferences;
+		if ((la = da.Length) == 0) {
+			return false;
+		}
+		var db = b.DeclaringSyntaxReferences;
+		if ((lb = db.Length) == 0) {
+			return false;
+		}
+		if (1.CeqAny(la, lb)) { // fast path
+			return da[0].HasSameLocation(db[0]);
+		}
+		if (la < lb) {
+			Values.Swap(ref da, ref db);
+		}
+		foreach (var ra in da) {
+			var t = ra.SyntaxTree;
+			var s = ra.Span;
+			foreach (var rb in db) {
+				if (t == rb.SyntaxTree && s == rb.Span) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	public static int CompareSymbol<TSymbol>(TSymbol a, TSymbol b) where TSymbol : ISymbol {

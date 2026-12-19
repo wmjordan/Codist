@@ -1132,6 +1132,10 @@ namespace Codist
 				}
 			}
 		}
+
+		public static bool HasSameLocation(this SyntaxReference a, SyntaxReference b) {
+			return a.SyntaxTree == b.SyntaxTree && a.Span == b.Span;
+		}
 		#endregion
 
 		#region Statements

@@ -654,17 +654,20 @@ sealed class CSharpMargin : MarginElementBase, IWpfTextViewMargin
 				_References = null;
 				return true;
 			}
-			_References = GetReferenceItems(
-				await SymbolFinder.FindReferencesAsync(symbol.GetAliasTarget(), state.Document.Project.Solution, ImmutableSortedSet.Create(state.Document), cancellationToken).ConfigureAwait(false),
-				state.Model.SyntaxTree,
-				state.GetCompilationUnit(cancellationToken),
-				cancellationToken
-				);
+			List<ReferenceItem> r = null;
+			var docSet = ImmutableSortedSet.Create(state.Document);
+			symbol = symbol.GetAliasTarget();
+			var refs = await SymbolFinder.FindReferencesAsync(symbol, state.Document.Project.Solution, docSet, cancellationToken).ConfigureAwait(false);
+			if (symbol.Kind == SymbolKind.Parameter
+				&& (symbol = ((IParameterSymbol)symbol).GetAutoPropertyForRecordParameter()) != null) {
+				refs = refs.Concat(await SymbolFinder.FindReferencesAsync(symbol, state.Document.Project.Solution, docSet, cancellationToken).ConfigureAwait(false));
+			}
+			AddReferenceItems(ref r, refs, state.Model.SyntaxTree, state.GetCompilationUnit(cancellationToken), cancellationToken);
+			_References = r;
 			return true;
 		}
 
-		static List<ReferenceItem> GetReferenceItems(IEnumerable<ReferencedSymbol> referencePoints, SyntaxTree syntaxTree, CompilationUnitSyntax compilationUnit, CancellationToken cancellationToken) {
-			var r = new List<ReferenceItem>();
+		static void AddReferenceItems(ref List<ReferenceItem> r, IEnumerable<ReferencedSymbol> referencePoints, SyntaxTree syntaxTree, CompilationUnitSyntax compilationUnit, CancellationToken cancellationToken) {
 			foreach (var item in referencePoints) {
 				if (cancellationToken.IsCancellationRequested) {
 					break;
@@ -674,7 +677,7 @@ sealed class CSharpMargin : MarginElementBase, IWpfTextViewMargin
 				var pu = CodeAnalysisHelper.GetPotentialUsageKinds(item.Definition);
 				foreach (var loc in item.Locations) {
 					var span = loc.Location.SourceSpan;
-					r.Add(new ReferenceItem(span.Start, CodeAnalysisHelper.GetUsageKind(pu, compilationUnit.FindNode(span))));
+					AddItem(ref r, span.Start, CodeAnalysisHelper.GetUsageKind(pu, compilationUnit.FindNode(span)));
 				}
 				#endregion
 
@@ -685,12 +688,16 @@ sealed class CSharpMargin : MarginElementBase, IWpfTextViewMargin
 				#region Add declaration marker
 				foreach (var loc in item.Definition.DeclaringSyntaxReferences) {
 					if (loc.SyntaxTree == syntaxTree) {
-						r.Add(new ReferenceItem(loc.Span.Start, SymbolUsageKind.Usage));
+						AddItem(ref r, loc.Span.Start, SymbolUsageKind.Usage);
 					}
 				}
 				#endregion
 			}
-			return r;
+		}
+
+		static void AddItem(ref List<ReferenceItem> r, int position, SymbolUsageKind usage) {
+			r ??= [];
+			r.Add(new ReferenceItem(position, usage));
 		}
 
 		sealed class PenStore

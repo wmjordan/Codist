@@ -80,7 +80,15 @@ sealed class CSharpSymbolContextMenu : ContextMenu, IDisposable
 				CreateCommandForMembers(symbol);
 				break;
 			case SymbolKind.Parameter:
-				CreateCommandForParameter((IParameterSymbol)symbol);
+				IPropertySymbol prop;
+				if ((prop = ((IParameterSymbol)symbol).GetAutoPropertyForRecordParameter()) != null) {
+					CreateCommandForMembers(prop);
+					AddCommand(((IParameterSymbol)symbol).HasExplicitDefaultValue ? CommandId.FindOptionalParameterAssignments : CommandId.FindParameterAssignments, symbol.Name);
+					break;
+				}
+				else {
+					CreateCommandForParameter((IParameterSymbol)symbol);
+				}
 				goto case SymbolKind.Local;
 			case SymbolKind.Local:
 				CreateCommandsForReturnTypeCommand(symbol.GetReturnType());
