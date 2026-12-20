@@ -149,7 +149,7 @@ static partial class CodeAnalysisHelper
 	}
 
 	public static IPropertySymbol GetAutoPropertyForRecordParameter(this IParameterSymbol parameter) {
-		return ((IMethodSymbol)parameter.ContainingSymbol).IsPrimaryConstructor()
+		return (parameter.ContainingSymbol as IMethodSymbol).IsPrimaryConstructor()
 			&& parameter.ContainingType.IsRecord()
 			&& parameter.ContainingType.GetMembers(parameter.Name).FirstOrDefault() is IPropertySymbol p
 				&& parameter.HasSameSourceDefinition(p)
