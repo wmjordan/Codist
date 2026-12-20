@@ -221,7 +221,7 @@ namespace Codist.Taggers
 				{ SyntaxKind.BreakKeyword, TagBreakKeyword },
 				{ SyntaxKind.AwaitKeyword, TagAwaitKeyword },
 				{ SyntaxKind.GotoKeyword, TagControlFlowKeyword },
-				{ SyntaxKind.ReturnKeyword, TagControlFlowKeyword },
+				{ SyntaxKind.ReturnKeyword, TagReturnKeyword },
 				{ SyntaxKind.ContinueKeyword, TagControlFlowKeyword },
 				{ SyntaxKind.ThrowKeyword, TagControlFlowKeyword },
 				{ SyntaxKind.YieldKeyword, TagControlFlowKeyword },
@@ -797,6 +797,13 @@ namespace Codist.Taggers
 			static void TagBreakKeyword(in SyntaxToken token, Context ctx) {
 				if (token.Parent.Parent.IsKind(SyntaxKind.SwitchSection) == false) {
 					TagControlFlowKeyword(in token, ctx);
+				}
+			}
+
+			[MethodImpl(MethodImplOptions.AggressiveInlining)]
+			static void TagReturnKeyword(in SyntaxToken token, Context ctx) {
+				if (!token.Parent.IsKind(SyntaxKind.AttributeTargetSpecifier)) {
+					ctx.Tags.Add(token, __GeneralClassifications.ControlFlowKeyword);
 				}
 			}
 
