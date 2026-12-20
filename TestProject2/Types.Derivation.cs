@@ -11,7 +11,7 @@ public record class Cat(string Name);
 public record class Dog(string Name);
 public record class Bird(string Name);
 
-[ApiVersion(15)]
+[Version(15)]
 public union Pet(Cat, Dog, Bird)
 {
 	void GetName(Pet pet) {

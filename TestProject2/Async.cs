@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 
 namespace TestProject.Async
 {
-	[ApiVersion(8)]
+	[Version(8)]
 	public class AsyncForEach
 	{
 		public async Task ProcessGroupsAsync() {

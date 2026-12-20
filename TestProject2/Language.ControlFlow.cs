@@ -2,7 +2,7 @@
 
 namespace TestProject2.Language.ControlFlow;
 
-[ApiVersion(15)]
+[Version(15)]
 internal class LabeledBreakOrContinue
 {
 	void Test() {

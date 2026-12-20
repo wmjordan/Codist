@@ -29,7 +29,7 @@ class IntDictionary : IntDict { }
 class LongDictionary : Dictionary<long, object> { }
 class StringDictionary : StringDict { }
 
-[ApiVersion(13)]
+[Version(13)]
 public class RefStructConstraint<T> where T : allows ref struct
 {
 	// Use T as a ref struct:
@@ -38,7 +38,7 @@ public class RefStructConstraint<T> where T : allows ref struct
 	}
 }
 
-[ApiVersion(14)]
+[Version(14)]
 static class NameOfUnboundGeneric
 {
 	static readonly string list = nameof(List<>);

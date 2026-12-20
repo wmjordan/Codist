@@ -101,7 +101,7 @@ class NotSoLazy : Misc
 	public override void DoWork() { }
 }
 
-[ApiVersion(8)]
+[Version(8)]
 public class DefaultInterfaceImplementation
 {
 	public interface INoImplementation
@@ -116,7 +116,7 @@ public class DefaultInterfaceImplementation
 		}
 	}
 
-	[ApiVersion(8)]
+	[Version(8)]
 	public interface IAdvancedImplementation
 	{
 		protected event EventHandler Default;
@@ -125,7 +125,7 @@ public class DefaultInterfaceImplementation
 		}
 	}
 
-	[ApiVersion(8)]
+	[Version(8)]
 	public interface IStaticImplementation
 	{
 		static readonly DateTime DefaultTime = DateTime.Now;

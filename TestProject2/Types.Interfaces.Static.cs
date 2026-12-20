@@ -2,14 +2,14 @@
 
 namespace TestProject.Types.Interfaces.Static;
 
-[ApiVersion(11)]
+[Version(11)]
 public interface IMonoid<TSelf> where TSelf : IMonoid<TSelf>
 {
 	static abstract TSelf operator +(TSelf a, TSelf b);
 	public static abstract TSelf Zero { get; }
 }
 
-[ApiVersion(11)]
+[Version(11)]
 public struct MyInt : IMonoid<MyInt>
 {
 	int value;
@@ -18,7 +18,7 @@ public struct MyInt : IMonoid<MyInt>
 	public static MyInt Zero => new MyInt(0);
 }
 
-[ApiVersion(11)]
+[Version(11)]
 public static class StaticInterfaceConsumer
 {
 	static T AddAll<T>(params T[] elements) where T : IMonoid<T> {
@@ -30,7 +30,7 @@ public static class StaticInterfaceConsumer
 	}
 }
 
-[ApiVersion(11)]
+[Version(11)]
 public static class InterfaceOperator
 {
 	public interface IGetNext<T> where T : IGetNext<T>

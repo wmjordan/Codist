@@ -50,7 +50,7 @@ class TakeDelegate
 	public void Dummy() { }
 }
 
-[ApiVersion(12)]
+[Version(12)]
 class RefReadonly
 {
 	void M1(I1 o, ref readonly int x) => System.Console.Write("1");
@@ -72,7 +72,7 @@ class RefReadonly
 	delegate void D2(X s, ref int x);
 }
 
-[ApiVersion(13)]
+[Version(13)]
 class EnumerableParams
 {
 	public void Concat<T>(params T[] items) { }
@@ -102,7 +102,7 @@ class EnumerableParams
 	delegate void TakeReadOnlySpanParams<T>(params ReadOnlySpan<T> values);
 }
 
-[ApiVersion(14)]
+[Version(14)]
 class LambdaParametersWithModifiers
 {
 	delegate bool TryParse<T>(string text, out T result);

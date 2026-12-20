@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace TestProject.Methods.Constructor;
 
-[ApiVersion(12)]
+[Version(12)]
 static class PrimaryConstructor
 {
 	public readonly struct Distance(double dx, double dy)

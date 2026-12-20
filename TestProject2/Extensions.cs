@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace TestProject.Extensions;
 
-[ApiVersion(14)]
+[Version(14)]
 public static class ExtensionTypes
 {
 	extension(string text) {
@@ -30,7 +30,7 @@ public static class ExtensionTypes
 	}
 }
 
-[ApiVersion(15)]
+[Version(15)]
 public static class IndexExtensionType
 {
 	extension(System.Xml.XmlElement element)

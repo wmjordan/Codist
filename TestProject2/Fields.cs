@@ -18,7 +18,7 @@ class OrdinaryFields
 	public readonly static DateTime StartDate = DateTime.Now; // public readonly static field
 }
 
-[ApiVersion(14)]
+[Version(14)]
 internal class FieldKeyword
 {
 	public string Message {

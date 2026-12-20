@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace TestProject.Language.Collection;
 
-[ApiVersion(12)]
+[Version(12)]
 class InlineArray
 {
 	[System.Runtime.CompilerServices.InlineArray(10)]
@@ -23,7 +23,7 @@ class InlineArray
 	}
 }
 
-[ApiVersion(12)]
+[Version(12)]
 static class CollectionExpression
 {
 	static void Array() {
@@ -64,7 +64,7 @@ static class CollectionExpression
 	}
 }
 
-[ApiVersion(15)]
+[Version(15)]
 static class CollectionExpressionWithArgument
 {
 	static readonly string[] values = ["one", "two", "three"];

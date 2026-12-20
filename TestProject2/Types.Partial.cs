@@ -2,7 +2,7 @@
 
 namespace TestProject.Types.Partial;
 
-[ApiVersion(13)]
+[Version(13)]
 static class PartialProperty
 {
 	partial class C
@@ -28,7 +28,7 @@ static class PartialProperty
 	}
 }
 
-[ApiVersion(14)]
+[Version(14)]
 sealed partial class PartialConstructorAndEvent
 {
 	internal partial PartialConstructorAndEvent();
