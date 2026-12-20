@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
@@ -130,7 +131,7 @@ class FindParameterAssignmentsCommand : AnalysisListCommandBase<IReadOnlyCollect
 				var location = site.Value[i];
 				var symItem = resultList.Add(site.Key, false);
 				symItem.Location = location.Location ?? location.Expression.GetLocation();
-				symItem.Hint = location.Assignment == ArgumentAssignment.Default ? "(default)" : location.Expression.NormalizeWhitespace().ToString();
+				symItem.Hint = location.Assignment == ArgumentAssignment.Default ? "(default)" : location.Expression.NormalizeWhitespace(eol: String.Empty).ToString();
 				if (location.Assignment.CeqAny(ArgumentAssignment.ImplicitlyConverted, ArgumentAssignment.ImplicitlyConvertedNameValue)) {
 					symItem.Usage = SymbolUsageKind.TypeCast;
 				}

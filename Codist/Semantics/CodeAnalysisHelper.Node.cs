@@ -673,88 +673,75 @@ namespace Codist
 
 
 		public static string GetDeclarationSignature(this SyntaxNode node, int position = 0) {
-			switch (node.Kind()) {
-				case SyntaxKind.ClassDeclaration:
-				case SyntaxKind.StructDeclaration:
-				case SyntaxKind.InterfaceDeclaration:
-				case (SyntaxKind)SyntaxKindEx.RecordDeclaration:
-				case (SyntaxKind)SyntaxKindEx.RecordStructDeclaration:
-				case (SyntaxKind)SyntaxKindEx.UnionDeclaration:
-					return GetTypeSignature((TypeDeclarationSyntax)node);
-				case (SyntaxKind)SyntaxKindEx.ExtensionDeclaration:
-					return "(" + ((TypeDeclarationSyntax)node).GetParameterList().Parameters.FirstOrDefault()?.Type?.ToString() + ")";
-				case SyntaxKind.EnumDeclaration: return ((EnumDeclarationSyntax)node).Identifier.Text;
-				case SyntaxKind.MethodDeclaration: return GetMethodSignature((MethodDeclarationSyntax)node);
-				case SyntaxKind.ArgumentList: return GetArgumentListSignature((ArgumentListSyntax)node);
-				case SyntaxKind.ConstructorDeclaration: return ((ConstructorDeclarationSyntax)node).Identifier.Text;
-				case SyntaxKind.ConversionOperatorDeclaration: return GetConversionSignature((ConversionOperatorDeclarationSyntax)node);
-				case SyntaxKind.DelegateDeclaration: return GetDelegateSignature((DelegateDeclarationSyntax)node);
-				case SyntaxKind.EventDeclaration: return ((EventDeclarationSyntax)node).Identifier.Text;
-				case SyntaxKind.EventFieldDeclaration: return GetVariableSignature(((EventFieldDeclarationSyntax)node).Declaration, position);
-				case SyntaxKind.FieldDeclaration: return GetVariableSignature(((FieldDeclarationSyntax)node).Declaration, position);
-				case SyntaxKind.DestructorDeclaration: return ((DestructorDeclarationSyntax)node).Identifier.Text;
-				case SyntaxKind.IndexerDeclaration: return "this";
-				case SyntaxKind.OperatorDeclaration: return ((OperatorDeclarationSyntax)node).OperatorToken.Text;
-				case SyntaxKind.PropertyDeclaration: return ((PropertyDeclarationSyntax)node).Identifier.Text;
-				case SyntaxKind.EnumMemberDeclaration: return ((EnumMemberDeclarationSyntax)node).Identifier.Text;
-				case SyntaxKind.SimpleLambdaExpression: return "(" + ((SimpleLambdaExpressionSyntax)node).Parameter.ToString() + ")";
-				case SyntaxKind.ParenthesizedLambdaExpression: return ((ParenthesizedLambdaExpressionSyntax)node).ParameterList.ToString();
-				case SyntaxKind.LocalFunctionStatement: return ((LocalFunctionStatementSyntax)node).Identifier.Text;
-				case SyntaxKind.NamespaceDeclaration: return (node as NamespaceDeclarationSyntax).Name.GetName();
-				case (SyntaxKind)SyntaxKindEx.FileScopedNamespaceDeclaration: return NonPublicOrFutureAccessors.GetFileScopedNamespaceName(node).GetName();
-				case SyntaxKind.VariableDeclarator: return ((VariableDeclaratorSyntax)node).Identifier.Text;
-				case SyntaxKind.LocalDeclarationStatement: return GetVariableSignature(((LocalDeclarationStatementSyntax)node).Declaration, position);
-				case SyntaxKind.VariableDeclaration: return GetVariableSignature((VariableDeclarationSyntax)node, position);
-				case SyntaxKind.ForEachStatement: return ((ForEachStatementSyntax)node).Identifier.Text;
-				case SyntaxKind.ForStatement: return GetVariableSignature(((ForStatementSyntax)node).Declaration, position);
-				case SyntaxKind.IfStatement: return ((IfStatementSyntax)node).Condition.GetExpressionSignature();
-				case SyntaxKind.SwitchSection: return GetSwitchSignature((SwitchSectionSyntax)node);
-				case SyntaxKind.SwitchStatement: return ((SwitchStatementSyntax)node).Expression.GetExpressionSignature();
-				case (SyntaxKind)SyntaxKindEx.SwitchExpression: return (node.ChildNodes().FirstOrDefault() as ExpressionSyntax).GetExpressionSignature();
-				case (SyntaxKind)SyntaxKindEx.CasePatternSwitchLabel:
-					return node.ChildNodes().FirstOrDefault()?.ToString(); // Pattern
-				case (SyntaxKind)SyntaxKindEx.DiscardPattern: return "_";
-				case (SyntaxKind)SyntaxKindEx.ConstantPattern:
-				case (SyntaxKind)SyntaxKindEx.TypePattern:
-				case (SyntaxKind)SyntaxKindEx.AndPattern:
-				case (SyntaxKind)SyntaxKindEx.OrPattern:
-				case (SyntaxKind)SyntaxKindEx.NotPattern:
-				case (SyntaxKind)SyntaxKindEx.SlicePattern:
-				case (SyntaxKind)SyntaxKindEx.RelationPattern: return node.NormalizeWhitespace().ToString();
-				case SyntaxKind.WhileStatement: return ((WhileStatementSyntax)node).Condition.GetExpressionSignature();
-				case SyntaxKind.UsingStatement: return GetUsingSignature((UsingStatementSyntax)node);
-				case SyntaxKind.LockStatement: return ((LockStatementSyntax)node).Expression.GetExpressionSignature();
-				case SyntaxKind.DoStatement: return ((DoStatementSyntax)node).Condition.GetExpressionSignature();
-				case SyntaxKind.TryStatement: return ((TryStatementSyntax)node).Catches.FirstOrDefault()?.Declaration?.Type.ToString();
-				case SyntaxKind.UncheckedStatement:
-				case SyntaxKind.CheckedStatement: return ((CheckedStatementSyntax)node).Keyword.Text;
-				case SyntaxKind.ReturnStatement: return ((ReturnStatementSyntax)node).Expression?.GetExpressionSignature();
-				case SyntaxKind.ParenthesizedExpression: return ((ParenthesizedExpressionSyntax)node).Expression.GetExpressionSignature();
-				case SyntaxKind.ExpressionStatement: return ((ExpressionStatementSyntax)node).Expression.GetExpressionSignature();
-				case SyntaxKind.Attribute: return ((AttributeSyntax)node).Name.ToString();
-				case SyntaxKind.AttributeArgumentList: return GetAttributeArgumentListSignature((AttributeArgumentListSyntax)node);
-				case SyntaxKind.YieldReturnStatement:
-					return ((YieldStatementSyntax)node).Expression?.GetExpressionSignature();
-				case SyntaxKind.GotoStatement:
-				case SyntaxKind.GotoCaseStatement:
-					return ((GotoStatementSyntax)node).Expression?.GetExpressionSignature();
-				case SyntaxKind.GotoDefaultStatement:
-					return "(default)";
-				case SyntaxKind.RegionDirectiveTrivia:
-					return GetRegionSignature((RegionDirectiveTriviaSyntax)node);
-				case SyntaxKind.EndRegionDirectiveTrivia:
-					return GetEndRegionSignature((EndRegionDirectiveTriviaSyntax)node);
-				case SyntaxKind.IfDirectiveTrivia:
-					return GetIfSignature((IfDirectiveTriviaSyntax)node);
-				case SyntaxKind.EndIfDirectiveTrivia:
-					return GetEndIfSignature((EndIfDirectiveTriviaSyntax)node);
-				case SyntaxKind.CaseSwitchLabel:
-					return GetSwitchLabelSignature((CaseSwitchLabelSyntax)node);
-				case SyntaxKind.DefaultSwitchLabel:
-					return "default";
-			}
-			return null;
-
+			return node.Kind() switch {
+				SyntaxKind.ClassDeclaration
+					or SyntaxKind.StructDeclaration
+					or SyntaxKind.InterfaceDeclaration
+					or (SyntaxKind)SyntaxKindEx.RecordDeclaration
+					or (SyntaxKind)SyntaxKindEx.RecordStructDeclaration
+					or (SyntaxKind)SyntaxKindEx.UnionDeclaration => GetTypeSignature((TypeDeclarationSyntax)node),
+				(SyntaxKind)SyntaxKindEx.ExtensionDeclaration => "(" + ((TypeDeclarationSyntax)node).GetParameterList().Parameters.FirstOrDefault()?.Type?.ToString() + ")",
+				SyntaxKind.EnumDeclaration => ((EnumDeclarationSyntax)node).Identifier.Text,
+				SyntaxKind.MethodDeclaration => GetMethodSignature((MethodDeclarationSyntax)node),
+				SyntaxKind.ArgumentList => GetArgumentListSignature((ArgumentListSyntax)node),
+				SyntaxKind.ConstructorDeclaration => ((ConstructorDeclarationSyntax)node).Identifier.Text,
+				SyntaxKind.ConversionOperatorDeclaration => GetConversionSignature((ConversionOperatorDeclarationSyntax)node),
+				SyntaxKind.DelegateDeclaration => GetDelegateSignature((DelegateDeclarationSyntax)node),
+				SyntaxKind.EventDeclaration => ((EventDeclarationSyntax)node).Identifier.Text,
+				SyntaxKind.EventFieldDeclaration => GetVariableSignature(((EventFieldDeclarationSyntax)node).Declaration, position),
+				SyntaxKind.FieldDeclaration => GetVariableSignature(((FieldDeclarationSyntax)node).Declaration, position),
+				SyntaxKind.DestructorDeclaration => ((DestructorDeclarationSyntax)node).Identifier.Text,
+				SyntaxKind.IndexerDeclaration => "this",
+				SyntaxKind.OperatorDeclaration => ((OperatorDeclarationSyntax)node).OperatorToken.Text,
+				SyntaxKind.PropertyDeclaration => ((PropertyDeclarationSyntax)node).Identifier.Text,
+				SyntaxKind.EnumMemberDeclaration => ((EnumMemberDeclarationSyntax)node).Identifier.Text,
+				SyntaxKind.SimpleLambdaExpression => "(" + ((SimpleLambdaExpressionSyntax)node).Parameter.ToString() + ")",
+				SyntaxKind.ParenthesizedLambdaExpression => ((ParenthesizedLambdaExpressionSyntax)node).ParameterList.ToString(),
+				SyntaxKind.LocalFunctionStatement => ((LocalFunctionStatementSyntax)node).Identifier.Text,
+				SyntaxKind.NamespaceDeclaration => (node as NamespaceDeclarationSyntax).Name.GetName(),
+				(SyntaxKind)SyntaxKindEx.FileScopedNamespaceDeclaration => NonPublicOrFutureAccessors.GetFileScopedNamespaceName(node).GetName(),
+				SyntaxKind.VariableDeclarator => ((VariableDeclaratorSyntax)node).Identifier.Text,
+				SyntaxKind.LocalDeclarationStatement => GetVariableSignature(((LocalDeclarationStatementSyntax)node).Declaration, position),
+				SyntaxKind.VariableDeclaration => GetVariableSignature((VariableDeclarationSyntax)node, position),
+				SyntaxKind.ForEachStatement => ((ForEachStatementSyntax)node).Identifier.Text,
+				SyntaxKind.ForStatement => GetVariableSignature(((ForStatementSyntax)node).Declaration, position),
+				SyntaxKind.IfStatement => ((IfStatementSyntax)node).Condition.GetExpressionSignature(),
+				SyntaxKind.SwitchSection => GetSwitchSignature((SwitchSectionSyntax)node),
+				SyntaxKind.SwitchStatement => ((SwitchStatementSyntax)node).Expression.GetExpressionSignature(),
+				(SyntaxKind)SyntaxKindEx.SwitchExpression => (node.ChildNodes().FirstOrDefault() as ExpressionSyntax).GetExpressionSignature(),
+				(SyntaxKind)SyntaxKindEx.CasePatternSwitchLabel => node.ChildNodes().FirstOrDefault()?.ToString(),// Pattern
+				(SyntaxKind)SyntaxKindEx.DiscardPattern => "_",
+				(SyntaxKind)SyntaxKindEx.ConstantPattern
+					or (SyntaxKind)SyntaxKindEx.TypePattern
+					or (SyntaxKind)SyntaxKindEx.AndPattern
+					or (SyntaxKind)SyntaxKindEx.OrPattern
+					or (SyntaxKind)SyntaxKindEx.NotPattern
+					or (SyntaxKind)SyntaxKindEx.SlicePattern
+					or (SyntaxKind)SyntaxKindEx.RelationPattern => node.NormalizeWhitespace(eol: String.Empty).ToString(),
+				SyntaxKind.WhileStatement => ((WhileStatementSyntax)node).Condition.GetExpressionSignature(),
+				SyntaxKind.UsingStatement => GetUsingSignature((UsingStatementSyntax)node),
+				SyntaxKind.LockStatement => ((LockStatementSyntax)node).Expression.GetExpressionSignature(),
+				SyntaxKind.DoStatement => ((DoStatementSyntax)node).Condition.GetExpressionSignature(),
+				SyntaxKind.TryStatement => ((TryStatementSyntax)node).Catches.FirstOrDefault()?.Declaration?.Type.ToString(),
+				SyntaxKind.UncheckedStatement
+					or SyntaxKind.CheckedStatement => ((CheckedStatementSyntax)node).Keyword.Text,
+				SyntaxKind.ReturnStatement => ((ReturnStatementSyntax)node).Expression?.GetExpressionSignature(),
+				SyntaxKind.ParenthesizedExpression => ((ParenthesizedExpressionSyntax)node).Expression.GetExpressionSignature(),
+				SyntaxKind.ExpressionStatement => ((ExpressionStatementSyntax)node).Expression.GetExpressionSignature(),
+				SyntaxKind.Attribute => ((AttributeSyntax)node).Name.ToString(),
+				SyntaxKind.AttributeArgumentList => GetAttributeArgumentListSignature((AttributeArgumentListSyntax)node),
+				SyntaxKind.YieldReturnStatement => ((YieldStatementSyntax)node).Expression?.GetExpressionSignature(),
+				SyntaxKind.GotoStatement
+					or SyntaxKind.GotoCaseStatement => ((GotoStatementSyntax)node).Expression?.GetExpressionSignature(),
+				SyntaxKind.GotoDefaultStatement => "(default)",
+				SyntaxKind.RegionDirectiveTrivia => GetRegionSignature((RegionDirectiveTriviaSyntax)node),
+				SyntaxKind.EndRegionDirectiveTrivia => GetEndRegionSignature((EndRegionDirectiveTriviaSyntax)node),
+				SyntaxKind.IfDirectiveTrivia => GetIfSignature((IfDirectiveTriviaSyntax)node),
+				SyntaxKind.EndIfDirectiveTrivia => GetEndIfSignature((EndIfDirectiveTriviaSyntax)node),
+				SyntaxKind.CaseSwitchLabel => GetSwitchLabelSignature((CaseSwitchLabelSyntax)node),
+				SyntaxKind.DefaultSwitchLabel => "default",
+				_ => null,
+			};
 			string GetTypeSignature(TypeDeclarationSyntax syntax) => GetGenericSignature(syntax.Identifier.Text, syntax.Arity);
 			string GetMethodSignature(MethodDeclarationSyntax syntax) => GetGenericSignature(syntax.Identifier.Text, syntax.Arity);
 			string GetDelegateSignature(DelegateDeclarationSyntax syntax) => GetGenericSignature(syntax.Identifier.Text, syntax.Arity);
@@ -788,17 +775,16 @@ namespace Codist
 				return arity > 0 ? name + GetGenericAritySignature(arity) : name;
 			}
 			string GetGenericAritySignature(int arity) {
-				switch (arity) {
-					case 0:
-					case 1: return "<>";
-					case 2: return "<,>";
-					case 3: return "<,,>";
-					case 4: return "<,,,>";
-					case 5: return "<,,,,>";
-					case 6: return "<,,,,,>";
-					case 7: return "<,,,,,,>";
-					default: return "<" + new string(',', arity - 1) + ">";
-				}
+				return arity switch {
+					0 or 1 => "<>",
+					2 => "<,>",
+					3 => "<,,>",
+					4 => "<,,,>",
+					5 => "<,,,,>",
+					6 => "<,,,,,>",
+					7 => "<,,,,,,>",
+					_ => "<" + new string(',', arity - 1) + ">",
+				};
 			}
 			string GetVariableSignature(VariableDeclarationSyntax syntax, int pos) {
 				if (syntax == null) {

@@ -597,7 +597,7 @@ public sealed partial class CSharpBar
 					return;
 				}
 				var value = vi.Value;
-				var v = value?.NormalizeWhitespace().ToString();
+				var v = value?.NormalizeWhitespace(eol: String.Empty).ToString();
 				if (v == null) {
 					return;
 				}
@@ -622,12 +622,12 @@ public sealed partial class CSharpBar
 				var p = (PropertyDeclarationSyntax)propertyItem.SyntaxNode;
 				var initializer = p.Initializer;
 				if (initializer != null) {
-					var value = initializer.Value.NormalizeWhitespace();
+					var value = initializer.Value.NormalizeWhitespace(eol: String.Empty);
 					propertyItem.Hint = ShowInitializerIndicator()
 						+ (value.IsKind(SyntaxKindEx.ImplicitObjectCreationExpression) ? $"new {p.Type}{value.GetImplicitObjectCreationArgumentList()}" : value.ToString());
 				}
 				else if (p.ExpressionBody != null) {
-					propertyItem.Hint = p.ExpressionBody.NormalizeWhitespace().ToString();
+					propertyItem.Hint = p.ExpressionBody.NormalizeWhitespace(eol: String.Empty).ToString();
 				}
 				else if (Config.Instance.NaviBarOptions.MatchFlags(NaviBarOptions.MemberType)) {
 					propertyItem.Hint += p.Type.ToString();
