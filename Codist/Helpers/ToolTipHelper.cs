@@ -171,7 +171,7 @@ static class ToolTipHelper
 		}
 		if (symbol.Kind == SymbolKind.Method) {
 			foreach (var attr in ((IMethodSymbol)symbol).GetReturnTypeAttributes()) {
-				SymbolFormatter.Instance.Format(content.AppendLine().Inlines, attr, 1);
+				SymbolFormatter.Instance.Format(content.AppendLine().Inlines, attr, AttributeTarget.Return);
 			}
 		}
 	}

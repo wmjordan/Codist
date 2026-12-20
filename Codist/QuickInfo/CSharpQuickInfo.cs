@@ -575,15 +575,25 @@ sealed partial class CSharpQuickInfo : SingletonQuickInfoSource
 		var p = ListAttributes(null, symbol.GetAttributes(), 0);
 		switch (symbol.Kind) {
 			case SymbolKind.Method:
-				p = ListAttributes(p, ((IMethodSymbol)symbol).GetReturnTypeAttributes(), 1);
+				p = ListAttributes(p, ((IMethodSymbol)symbol).GetReturnTypeAttributes(), AttributeTarget.Return);
 				break;
 			case SymbolKind.Property:
-				p = ListAttributes(p, ((IPropertySymbol)symbol).GetPropertyBackingField()?.GetAttributes() ?? ImmutableArray<AttributeData>.Empty, 2);
+				p = ListAttributes(p, ((IPropertySymbol)symbol).GetPropertyBackingField()?.GetAttributes() ?? ImmutableArray<AttributeData>.Empty, AttributeTarget.Property);
 				break;
 			case SymbolKind.Parameter:
 				var ps = ((IParameterSymbol)symbol).GetAutoPropertyForRecordParameter();
 				if (ps != null) {
-					p = ListAttributes(p, ps.GetAttributes(), 4);
+					p = ListAttributes(p, ps.GetAttributes(), AttributeTarget.Property);
+					var f = ps.ContainingType.GetMembers().OfType<IFieldSymbol>().FirstOrDefault(i => i.AssociatedSymbol == ps);
+					if (f != null) {
+						p = ListAttributes(p, f.GetAttributes(), AttributeTarget.Field);
+					}
+				}
+				break;
+			case SymbolKind.NamedType:
+				var t = (INamedTypeSymbol)symbol;
+				if (t.TypeKind == TypeKind.Delegate) {
+					p = ListAttributes(p, t.DelegateInvokeMethod.GetReturnTypeAttributes(), AttributeTarget.Return);
 				}
 				break;
 		}
@@ -591,13 +601,11 @@ sealed partial class CSharpQuickInfo : SingletonQuickInfoSource
 			qiContent.Add(new GeneralInfoBlock(p));
 		}
 
-		BlockItem ListAttributes(BlockItem paragraph, ImmutableArray<AttributeData> attributes, byte attrType) {
-			if (attributes.Length > 0) {
+		BlockItem ListAttributes(BlockItem paragraph, ImmutableArray<AttributeData> attributes, AttributeTarget attrType) {
+			if (attributes.Length != 0) {
 				foreach (var item in attributes) {
 					if (item.AttributeClass.IsAccessible(true)) {
-						if (paragraph == null) {
-							paragraph = new BlockItem(IconIds.Attribute, R.T_Attribute, true);
-						}
+						paragraph ??= new BlockItem(IconIds.Attribute, R.T_Attribute, true);
 						paragraph.AppendLine().Append(new AttributeDataSegment(item, attrType));
 					}
 				}
