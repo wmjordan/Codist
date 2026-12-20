@@ -62,7 +62,7 @@ namespace Codist
 		public IEnumerable<XmlDoc> InheritedXmlDocs {
 			get {
 				if (_InheritedXmlDocs == null) {
-					_InheritedXmlDocs = new List<XmlDoc>();
+					_InheritedXmlDocs = [];
 					InheritDocumentation(_Symbol, _Symbol);
 				}
 				return _InheritedXmlDocs;
@@ -71,11 +71,11 @@ namespace Codist
 		public bool IsPreliminary => _Preliminary;
 
 		public XElement GetDescription(ISymbol symbol) {
-			switch (symbol.Kind) {
-				case SymbolKind.Parameter: return GetParameter(symbol.Name);
-				case SymbolKind.TypeParameter: return GetTypeParameter(symbol.Name);
-				default: return Summary;
-			}
+			return symbol.Kind switch {
+				SymbolKind.Parameter => GetParameter(symbol.Name),
+				SymbolKind.TypeParameter => GetTypeParameter(symbol.Name),
+				_ => Summary,
+			};
 		}
 		public XElement GetInheritedDescription(ISymbol symbol, out XmlDoc inheritDoc) {
 			XElement summary = null;
@@ -142,7 +142,7 @@ namespace Codist
 			}
 			// use the member element if it begins or ends with a text node
 			// support: text only XML Doc
-			if (r == false && (d.FirstNode.NodeType == XmlNodeType.Text || d.LastNode.NodeType == XmlNodeType.Text)) {
+			if (r == false && XmlNodeType.Text.CeqAny(d.FirstNode.NodeType, d.LastNode.NodeType)) {
 				_Summary = d;
 				_IsTextOnly = true;
 				r = true;
@@ -154,26 +154,24 @@ namespace Codist
 			switch (item.Name.ToString()) {
 				case "summary":
 					// in case when there is more than one summary, make the behavior the same as VS
-					if (_Summary == null) {
-						_Summary = item;
-					}
+					_Summary ??= item;
 					break;
 				case "remarks":
 					_Remarks = item; break;
 				case "returns":
 					_Returns = item; break;
 				case "param":
-					(_Parameters ?? (_Parameters = new List<XElement>())).Add(item); break;
+					(_Parameters ??= []).Add(item); break;
 				case "typeparam":
-					(_TypeParameters ?? (_TypeParameters = new List<XElement>())).Add(item); break;
+					(_TypeParameters ??= []).Add(item); break;
 				case "exception":
-					(_Exceptions ?? (_Exceptions = new List<XElement>())).Add(item); break;
+					(_Exceptions ??= []).Add(item); break;
 				case "example":
-					(_Examples ?? (_Examples = new List<XElement>())).Add(item); break;
+					(_Examples ??= []).Add(item); break;
 				case "seealso":
-					(_SeeAlsos ?? (_SeeAlsos = new List<XElement>())).Add(item); break;
+					(_SeeAlsos ??= []).Add(item); break;
 				case "see":
-					(_Sees ?? (_Sees = new List<XElement>())).Add(item); break;
+					(_Sees ??= []).Add(item); break;
 				case "preliminary":
 					_Preliminary = true; break;
 				case "inheritdoc":

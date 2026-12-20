@@ -51,16 +51,13 @@ static partial class CodeAnalysisHelper
 		if ((node = node.Parent) is null) {
 			return null;
 		}
-		switch (node.Kind()) {
-			case SyntaxKind.SimpleMemberAccessExpression:
-			case SyntaxKind.PointerMemberAccessExpression:
-				return semanticModel.GetSymbolInfo(node, cancellationToken).CandidateSymbols.FirstOrDefault();
-			case SyntaxKind.Argument:
-				return semanticModel.GetSymbolInfo(((ArgumentSyntax)node).Expression, cancellationToken).CandidateSymbols.FirstOrDefault();
-			case SyntaxKind.ElementAccessExpression:
-				return semanticModel.GetSymbolInfo((ElementAccessExpressionSyntax)node, cancellationToken).Symbol;
-		}
-		return s;
+		return node.Kind() switch {
+			SyntaxKind.SimpleMemberAccessExpression
+				or SyntaxKind.PointerMemberAccessExpression => semanticModel.GetSymbolInfo(node, cancellationToken).CandidateSymbols.FirstOrDefault(),
+			SyntaxKind.Argument => semanticModel.GetSymbolInfo(((ArgumentSyntax)node).Expression, cancellationToken).CandidateSymbols.FirstOrDefault(),
+			SyntaxKind.ElementAccessExpression => semanticModel.GetSymbolInfo((ElementAccessExpressionSyntax)node, cancellationToken).Symbol,
+			_ => s,
+		};
 	}
 
 	public static ISymbol GetSymbolOrFirstCandidate(this SemanticModel semanticModel, SyntaxNode node, CancellationToken cancellationToken = default) {
@@ -93,7 +90,7 @@ static partial class CodeAnalysisHelper
 		}
 		return semanticModel.Compilation.GetSpecialType(type);
 	}
-	static readonly string[] __SystemNamespace = new[] { "System" };
+	static readonly string[] __SystemNamespace = ["System"];
 	public static INamedTypeSymbol GetSystemTypeSymbol(this SemanticModel semanticModel, string typeName) {
 		return semanticModel.GetTypeSymbol(typeName, __SystemNamespace);
 	}

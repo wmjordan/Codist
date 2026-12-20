@@ -950,7 +950,7 @@ namespace Codist.Taggers
 
 					case SymbolKind.Parameter:
 						tags.Add(itemSpan, __Classifications.Parameter);
-						if ((method = symbol.ContainingSymbol as IMethodSymbol) != null) {
+						if (symbol.ContainingSymbol.Is(out method)) {
 							if (method.IsPrimaryConstructor()) {
 								tags.Add(itemSpan, __Classifications.PrimaryConstructorParameter);
 							}
