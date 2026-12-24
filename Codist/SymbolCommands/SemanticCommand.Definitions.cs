@@ -288,7 +288,14 @@ namespace Codist.SymbolCommands
 		}
 
 		static IEnumerable<string> FormatToSourceLikeComment(string xml, SemanticModel sm) {
-			var xdoc = XDocument.Parse(xml);
+			XDocument xdoc;
+			try {
+				xdoc = XDocument.Parse(xml);
+			}
+			catch (Exception ex) {
+				ex.Log();
+				yield break;
+			}
 			var memberElement = xdoc.Root;
 			string line;
 
