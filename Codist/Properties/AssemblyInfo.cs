@@ -11,5 +11,5 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyTrademark(nameof(Codist))]
 [assembly: ComVisible(false)]
 [assembly: AssemblyVersion(Codist.Config.CurrentVersion + ".0")]
-[assembly: AssemblyFileVersion(Codist.Config.CurrentVersion + ".11700")]
+[assembly: AssemblyFileVersion(Codist.Config.CurrentVersion + ".11900")]
 [assembly: NeutralResourcesLanguage("en-US", UltimateResourceFallbackLocation.Satellite)]

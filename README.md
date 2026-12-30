@@ -1,7 +1,7 @@
 # Codist
 
 *Codist* is a Visual Studio extension which strives to provide better coding experience and productivity for C# programmers.
-Codist 是一个致力于为 C# 程序员提供更佳的编码体验和效率的 Visual Studio 扩展。
+Codist 是一个致力于为 C# 程序员提供更佳的编码体验和效率的 Visual Studio 扩展。[中文说明](README_CN.md)
 
 # Features
 
@@ -605,7 +605,7 @@ The 3rd button is a shortcut button which lists the folder contents where the cu
 
 The 4th button lists the folder containing current file.
 
-The 5th button lists currently opened document windows.
+The 5th button lists currently opened documents as well as some previously opened files. Dimmed items with a dashed outlined document icons mean that those documents were "opened" via solution restoration, but not yet loaded into the code editor of Visual Studio.
 
 ### Customizing File Browser
 
